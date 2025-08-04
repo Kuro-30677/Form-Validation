@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>ฟอร์มจองตั๋ว</title>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <form id="bookingForm" class="bg-white p-6 rounded shadow-md w-full max-w-md space-y-4">
+    <h2 class="text-xl font-bold text-center">ฟอร์มจองตั๋วกิจกรรม</h2>
+
+    <div>
+      <label for="fullname" class="block font-medium">ชื่อ-นามสกุล:</label>
+      <input type="text" id="fullname" required class="w-full border p-2 rounded">
+      <p id="nameError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <div>
+      <label for="phone" class="block font-medium">เบอร์โทรศัพท์:</label>
+      <input type="tel" id="phone" pattern="^0\d{9}$" required class="w-full border p-2 rounded">
+      <p id="phoneError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <div>
+      <label for="type" class="block font-medium">ประเภทตั๋ว:</label>
+      <select id="type" required class="w-full border p-2 rounded">
+        <option value="">-- กรุณาเลือก --</option>
+        <option value="ปกติ">ปกติ</option>
+        <option value="VIP">VIP</option>
+        <option value="Premium">Premium</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="quantity" class="block font-medium">จำนวนตั๋ว:</label>
+      <input type="number" id="quantity" min="1" max="5" required class="w-full border p-2 rounded">
+      <p id="quantityError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 w-full rounded hover:bg-blue-700">จองตั๋ว</button>
+  </form>
+
+  <!-- Modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-md text-center w-80">
+      <h3 class="text-xl font-semibold mb-2">จองตั๋วสำเร็จ</h3>
+      <p id="modalMessage" class="mb-4"></p>
+      <button id="closeModal" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">ปิด</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const modal = document.getElementById('modal');
+    const modalMessage = document.getElementById('modalMessage');
+    const closeModal = document.getElementById('closeModal');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const fullname = document.getElementById('fullname');
+      const phone = document.getElementById('phone');
+      const type = document.getElementById('type');
+      const quantity = document.getElementById('quantity');
+
+      const nameError = document.getElementById('nameError');
+      const phoneError = document.getElementById('phoneError');
+      const quantityError = document.getElementById('quantityError');
+
+      // reset
+      nameError.textContent = "";
+      phoneError.textContent = "";
+      quantityError.textContent = "";
+
+      let isValid = true;
+
+      if (fullname.value.trim().split(" ").length < 2) {
+        nameError.textContent = "กรุณากรอกชื่อและนามสกุลอย่างน้อย 2 คำ";
+        isValid = false;
+      }
+
+      if (!/^0\d{9}$/.test(phone.value.trim())) {
+        phoneError.textContent = "เบอร์โทรศัพท์ต้องขึ้นต้นด้วย 0 และมี 10 หลัก";
+        isValid = false;
+      }
+
+      const qty = parseInt(quantity.value);
+      if (qty < 1 || qty > 5) {
+        quantityError.textContent = "จำนวนตั๋วต้องอยู่ระหว่าง 1 ถึง 5";
+        isValid = false;
+      }
+
+      if ((type.value === 'VIP' || type.value === 'Premium') && qty > 2) {
+        quantityError.textContent = "VIP และ Premium จองได้ไม่เกิน 2 ที่นั่ง";
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      modalMessage.textContent = `จำนวน: ${qty} ประเภท: ${type.value}`;
+      modal.classList.remove('hidden');
+    });
+
+    closeModal.addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

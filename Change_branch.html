@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>คำร้องขอโอนย้ายสาขาวิชา</title>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <form id="transferForm" class="bg-white p-6 rounded shadow-md w-full max-w-2xl space-y-4">
+    <h2 class="text-xl font-bold text-center">คำร้องขอโอนย้ายสาขาวิชาต่างคณะ</h2>
+
+    <div>
+      <label class="block font-medium">ชื่อ-นามสกุล:</label>
+      <input type="text" id="fullname" required class="w-full border p-2 rounded">
+      <p id="nameError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block font-medium">รหัสนักศึกษา:</label>
+        <input type="text" id="studentId" pattern="\d{10}" required class="w-full border p-2 rounded">
+      </div>
+      <div>
+        <label class="block font-medium">เบอร์โทรศัพท์:</label>
+        <input type="tel" id="phone" pattern="^(08|09|06)\d{8}$" required class="w-full border p-2 rounded">
+        <p id="phoneError" class="text-red-500 text-sm"></p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block font-medium">ระบบการเรียน:</label>
+        <select id="system" required class="w-full border p-2 rounded">
+          <option value="">-- เลือกระบบ --</option>
+          <option value="ปกติ">ภาคปกติ</option>
+          <option value="สมทบ">ภาคสมทบ</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-medium">หลักสูตร:</label>
+        <select id="program" required class="w-full border p-2 rounded">
+          <option value="">-- เลือกหลักสูตร --</option>
+          <option value="4ปี">หลักสูตร 4 ปี</option>
+          <option value="เทียบเข้า">เทียบเข้าเรียน (2 ปี)</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label class="block font-medium">สาขาวิชาเดิม:</label>
+      <input type="text" id="oldMajor" required class="w-full border p-2 rounded">
+    </div>
+
+    <div>
+      <label class="block font-medium">คณะเดิม:</label>
+      <input type="text" id="oldFaculty" required class="w-full border p-2 rounded">
+    </div>
+
+    <div>
+      <label class="block font-medium">ต้องการโอนไปสาขา:</label>
+      <input type="text" id="newMajor" required class="w-full border p-2 rounded">
+    </div>
+
+    <div>
+      <label class="block font-medium">เหตุผลการขอโอน:</label>
+      <textarea id="reason" rows="3" required class="w-full border p-2 rounded"></textarea>
+      <p id="reasonError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <div class="space-y-2">
+      <label class="block font-medium">คุณสมบัติเบื้องต้น:</label>
+      <label><input type="checkbox" id="enoughTerm"> เรียนตามแผนมาแล้วอย่างน้อย 1 หรือ 2 เทอม</label><br>
+      <label><input type="checkbox" id="enoughCredit"> หน่วยกิตสะสม ≥ 18 หรือ 30</label><br>
+      <label><input type="checkbox" id="enoughGPA"> GPA ≥ 2.00</label>
+    </div>
+
+    <p id="requirementError" class="text-red-500 text-sm"></p>
+
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 w-full rounded hover:bg-blue-700">ส่งคำร้อง</button>
+  </form>
+
+  <!-- Modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-md text-center w-96">
+      <h3 class="text-xl font-semibold mb-2">ส่งคำร้องสำเร็จ</h3>
+      <p class="mb-4">ระบบได้รับข้อมูลการขอโอนของคุณแล้ว</p>
+      <button id="closeModal" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">ปิด</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('transferForm');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+
+    const nameError = document.getElementById('nameError');
+    const reasonError = document.getElementById('reasonError');
+    const phoneError = document.getElementById('phoneError');
+    const requirementError = document.getElementById('requirementError');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      nameError.textContent = "";
+      reasonError.textContent = "";
+      phoneError.textContent = "";
+      requirementError.textContent = "";
+
+      const name = document.getElementById('fullname').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const reason = document.getElementById('reason').value.trim();
+
+      const term = document.getElementById('enoughTerm').checked;
+      const credit = document.getElementById('enoughCredit').checked;
+      const gpa = document.getElementById('enoughGPA').checked;
+
+      let isValid = true;
+
+      if (name.split(" ").length < 2) {
+        nameError.textContent = "กรุณากรอกชื่อ-นามสกุลให้ครบ";
+        isValid = false;
+      }
+
+      if (!/^(08|09|06)\d{8}$/.test(phone)) {
+        phoneError.textContent = "เบอร์โทรไม่ถูกต้อง";
+        isValid = false;
+      }
+
+      if (reason.length === 0) {
+        reasonError.textContent = "กรุณากรอกเหตุผลในการโอน";
+        isValid = false;
+      }
+
+      if (!(term && credit && gpa)) {
+        requirementError.textContent = "กรุณายืนยันว่าคุณมีคุณสมบัติครบถ้วน";
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      modal.classList.remove('hidden');
+    });
+
+    closeModal.addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  </script>
+
+</body>
+
+</html>

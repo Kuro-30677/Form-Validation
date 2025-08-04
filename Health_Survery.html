@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>แบบสอบถามสุขภาพ</title>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <form id="healthForm" class="bg-white p-6 rounded shadow-md space-y-4 w-full max-w-md">
+    <h2 class="text-xl font-bold text-center">แบบสอบถามสุขภาพ</h2>
+
+    <div>
+      <label for="age" class="block font-medium">อายุ:</label>
+      <input type="number" id="age" required class="w-full border p-2 rounded" min="15" max="60">
+      <p id="ageError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <div>
+      <span class="block font-medium mb-1">เพศ:</span>
+      <label><input type="radio" name="gender" value="ชาย" required> ชาย</label>
+      <label class="ml-4"><input type="radio" name="gender" value="หญิง"> หญิง</label>
+    </div>
+
+    <div>
+      <label for="weight" class="block font-medium">น้ำหนัก (kg):</label>
+      <input type="number" id="weight" required class="w-full border p-2 rounded" min="1">
+      <p id="weightError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <div>
+      <label for="height" class="block font-medium">ส่วนสูง (cm):</label>
+      <input type="number" id="height" required class="w-full border p-2 rounded" min="1">
+      <p id="heightError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <div>
+      <label class="block font-medium">โรคประจำตัว:</label>
+      <label><input type="checkbox" id="hasDisease"> มี</label>
+      <textarea id="diseaseDetail" class="w-full border p-2 rounded mt-2 hidden" placeholder="ระบุโรคประจำตัวเพิ่มเติม"></textarea>
+      <p id="diseaseError" class="text-red-500 text-sm"></p>
+    </div>
+
+    <button type="submit" class="bg-green-600 text-white px-4 py-2 w-full rounded hover:bg-green-700">ส่งข้อมูล</button>
+  </form>
+
+  <!-- Modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-md text-center w-80">
+      <h3 class="text-xl font-semibold mb-2">ผลการประเมิน</h3>
+      <p id="modalMessage" class="mb-4"></p>
+      <button id="closeModal" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">ปิด</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('healthForm');
+    const age = document.getElementById('age');
+    const weight = document.getElementById('weight');
+    const height = document.getElementById('height');
+    const hasDisease = document.getElementById('hasDisease');
+    const diseaseDetail = document.getElementById('diseaseDetail');
+    const modal = document.getElementById('modal');
+    const modalMessage = document.getElementById('modalMessage');
+    const closeModal = document.getElementById('closeModal');
+
+    const ageError = document.getElementById('ageError');
+    const weightError = document.getElementById('weightError');
+    const heightError = document.getElementById('heightError');
+    const diseaseError = document.getElementById('diseaseError');
+
+    hasDisease.addEventListener('change', () => {
+      diseaseDetail.classList.toggle('hidden', !hasDisease.checked);
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      ageError.textContent = "";
+      weightError.textContent = "";
+      heightError.textContent = "";
+      diseaseError.textContent = "";
+
+      let isValid = true;
+      const ageValue = parseInt(age.value);
+      const weightValue = parseFloat(weight.value);
+      const heightValue = parseFloat(height.value);
+
+      if (ageValue < 15 || ageValue > 60) {
+        ageError.textContent = "อายุต้องอยู่ระหว่าง 15 - 60 ปี";
+        isValid = false;
+      }
+
+      if (weightValue <= 0) {
+        weightError.textContent = "น้ำหนักต้องเป็นค่าบวก";
+        isValid = false;
+      }
+
+      if (heightValue <= 0) {
+        heightError.textContent = "ส่วนสูงต้องเป็นค่าบวก";
+        isValid = false;
+      }
+
+      if (hasDisease.checked && diseaseDetail.value.trim().length === 0) {
+        diseaseError.textContent = "กรุณากรอกรายละเอียดโรคประจำตัว";
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      // คำนวณ BMI
+      const bmi = weightValue / Math.pow(heightValue / 100, 2);
+      let category = "";
+
+      if (bmi < 18.5) category = "น้ำหนักน้อย";
+      else if (bmi < 25) category = "ปกติ";
+      else if (bmi < 30) category = "น้ำหนักเกิน";
+      else category = "อ้วน";
+
+      modalMessage.textContent = `BMI ของคุณคือ ${bmi.toFixed(2)} (${category})`;
+      modal.classList.remove('hidden');
+    });
+
+    closeModal.addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
